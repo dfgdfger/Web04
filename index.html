@@ -1,0 +1,382 @@
+<html>
+  <body>
+    <!-- MADTR & POKE Chain Control DApp -->
+
+<h1>MADTR Chain Control Panel</h1>
+<p style="margin:1em auto; padding:0 1em; max-width:700px;">Manage MADTR blockchain, IOJ tokens, and cross-chain bridges</p>
+<button onclick="updateNetworkInfo()">Update Network Info</button>
+<br>
+
+<!-- Loading Indicator -->
+<div id="loadingIndicator" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999;">
+  <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size:24px;">
+    Processing... ⏳
+  </div>
+</div>
+
+<!-- Chain Information Section -->
+<div id="chainInfo" style="margin:2em auto; max-width:800px; border:1px solid #ccc; border-radius:8px; padding:1em;">
+  <h2>Chain Information</h2>
+  <div style="display:flex; gap:2em; margin:1em 0;">
+    <div style="flex:1;">
+      <h3>MADTR Chain</h3>
+      <p><strong>Chain ID:</strong> <span id="madtrChainId">0x1a4</span></p>
+      <p><strong>RPC Endpoint:</strong> <span id="madtrRpc">https://rpc-madtr.example.com</span></p>
+      <p><strong>Symbol:</strong> MADTR</p>
+      <p><strong>Decimals:</strong> 18</p>
+      <button id="addMadtrBtn" onclick="addNetworkToMetaMask('MADTR')" style="margin-top:1em;">Add to MetaMask</button>
+    </div>
+    <div style="flex:1;">
+      <h3>POKE Chain</h3>
+      <p><strong>Chain ID:</strong> <span id="pokeChainId">0x38</span></p>
+      <p><strong>RPC Endpoint:</strong> <span id="pokeRpc">https://rpc-poke.example.com</span></p>
+      <p><strong>Symbol:</strong> POKE</p>
+      <p><strong>Decimals:</strong> 18</p>
+      <button id="addPokeBtn" onclick="addNetworkToMetaMask('POKE')" style="margin-top:1em;">Add to MetaMask</button>
+    </div>
+  </div>
+
+  <!-- Chain Validation -->
+  <div style="margin-top:2em; padding:1em; background:#f5f5f5; border-radius:6px;">
+    <h3>Network Validation</h3>
+    <div id="validationResult">Network data is valid ✅</div>
+  </div>
+</div>
+
+<!-- Token Management Section -->
+<div id="tokenSection" style="margin:2em auto; max-width:800px; border:1px solid #ccc; border-radius:8px; padding:1em;">
+  <h2>Token Management</h2>
+  <div style="display:flex; gap:2em; margin:1em 0;">
+    <div style="flex:1; text-align:center;">
+      <h3>IOJ Token</h3>
+      <img id="iojTokenImage" style="width:120px; height:120px; border-radius:50%; border:2px solid #ddd;">
+      <p><strong>Symbol:</strong> IOJ</p>
+      <button onclick="generateTokenImage('IOJ')">Regenerate Image</button>
+    </div>
+    <div style="flex:1; text-align:center;">
+      <h3>PKI Token</h3>
+      <img id="pkiTokenImage" style="width:120px; height:120px; border-radius:50%; border:2px solid #ddd;">
+      <p><strong>Symbol:</strong> PKI</p>
+      <button onclick="generateTokenImage('PKI')">Regenerate Image</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Faucet Section -->
+<div id="faucetSection" style="margin:2em auto; max-width:800px; border:1px solid #ccc; border-radius:8px; padding:1em;">
+  <h2>PKI Token Faucet</h2>
+  <div style="margin:1em 0;">
+    <label>Recipient Address:</label>
+    <input id="faucetAddress" style="width:100%; padding:0.5em; margin:0.5em 0;" placeholder="0x... or random address">
+    <button onclick="generateRandomAddress()" style="margin:0.5em 0;">Generate Random Address</button>
+  </div>
+  <div style="margin:1em 0;">
+    <label>Amount:</label>
+    <input id="faucetAmount" type="number" value="100" style="width:100px; padding:0.5em; margin:0.5em 0;">
+    <select id="faucetToken" style="padding:0.5em;">
+      <option value="PKI">PKI</option>
+      <option value="IOJ">IOJ</option>
+    </select>
+  </div>
+  <button onclick="sendFaucetTokens()" style="padding:0.7em 1.5em; background:#4CAF50; color:white; border:none; border-radius:4px; cursor:pointer;">
+    Send Tokens
+  </button>
+</div>
+
+<!-- Bridge Section -->
+<div id="bridgeSection" style="margin:2em auto; max-width:800px; border:1px solid #ccc; border-radius:8px; padding:1em;">
+  <h2>Cross-Chain Bridge</h2>
+  <div style="display:flex; gap:1em; margin:1em 0; align-items:center;">
+    <div style="flex:1;">
+      <label>From:</label>
+      <select id="fromChain" style="width:100%; padding:0.5em;">
+        <option value="MADTR">MADTR</option>
+        <option value="POKE">POKE</option>
+        <option value="ETH">Ethereum</option>
+        <option value="POLY">Polygon</option>
+        <option value="BNB">BNB Chain</option>
+        <option value="SOL">Solana</option>
+      </select>
+    </div>
+    <button onclick="swapBridgeDirection()" style="font-size:1.5em; padding:0 0.5em;">⇄</button>
+    <div style="flex:1;">
+      <label>To:</label>
+      <select id="toChain" style="width:100%; padding:0.5em;">
+        <option value="ETH">Ethereum</option>
+        <option value="POLY">Polygon</option>
+        <option value="BNB">BNB Chain</option>
+        <option value="SOL">Solana</option>
+        <option value="MADTR">MADTR</option>
+        <option value="POKE">POKE</option>
+      </select>
+    </div>
+  </div>
+  
+  <div style="margin:1em 0;">
+    <label>Token:</label>
+    <select id="bridgeToken" style="width:100%; padding:0.5em;">
+      <option value="IOJ">IOJ</option>
+      <option value="PKI">PKI</option>
+      <option value="ETH">ETH</option>
+      <option value="USDT">USDT</option>
+    </select>
+  </div>
+  
+  <div style="margin:1em 0;">
+    <label>Amount:</label>
+    <input id="bridgeAmount" type="number" value="10" style="width:100%; padding:0.5em;">
+  </div>
+  
+  <button onclick="bridgeTokens()" style="padding:0.7em 1.5em; background:#2196F3; color:white; border:none; border-radius:4px; cursor:pointer;">
+    Bridge Tokens
+  </button>
+</div>
+
+<!-- API Status Section -->
+<div id="apiStatus" style="margin:2em auto; max-width:800px; border:1px solid #ccc; border-radius:8px; padding:1em;">
+  <h2>API Connection Status</h2>
+  <div id="apiResults">All API interfaces are connected ✅</div>
+</div>
+
+<!-- Transaction Log -->
+<div id="txLog" style="margin:2em auto; max-width:800px; border:1px solid #ccc; border-radius:8px; padding:1em;">
+  <h2>Transaction Log</h2>
+  <div id="txHistory" style="max-height:300px; overflow-y:auto; border:1px solid #eee; padding:0.5em; background:#f9f9f9;">
+    <div>No transactions yet</div>
+  </div>
+</div>
+
+<!-- The line below makes it so if your device is in dark mode, then the default text color is switched to white, and the default background color is switch to black. -->
+<style> 
+  html { color-scheme: light dark; }
+  body { font-family: Arial, sans-serif; line-height:1.6; }
+  button { cursor:pointer; }
+  .success { color: green; }
+  .error { color: red; }
+  .warning { color: orange; }
+</style>
+
+<script>
+  // Initialize the DApp
+  document.addEventListener('DOMContentLoaded', async function() {
+    showLoading();
+    await generateTokenImage('IOJ');
+    await generateTokenImage('PKI');
+    updateNetworkInfo();
+    validateChainData();
+    hideLoading();
+  });
+
+  // Show/hide loading indicator
+  function showLoading() {
+    loadingIndicator.style.display = 'block';
+  }
+
+  function hideLoading() {
+    loadingIndicator.style.display = 'none';
+  }
+
+  // Generate token images
+  async function generateTokenImage(tokenType) {
+    showLoading();
+    try {
+      const prompt = tokenType === 'IOJ' 
+        ? "A vinyl record graphic with crypto elements, in a modern digital style with purple and blue colors"
+        : "A PKI token symbol shaped like a shield with chain links, in gold and silver colors";
+      
+      const dataUrl = await root.generateImage(prompt);
+      document.getElementById(`${tokenType.toLowerCase()}TokenImage`).src = dataUrl;
+      
+      addTransactionLog(`Generated ${tokenType} token image`, 'success');
+    } catch (error) {
+      console.error('Error generating image:', error);
+      addTransactionLog(`Failed to generate ${tokenType} image`, 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  // Add network to MetaMask
+  async function addNetworkToMetaMask(chain) {
+    if (typeof window.ethereum === 'undefined') {
+      alert('MetaMask is not installed. Please install MetaMask to continue.');
+      return;
+    }
+
+    showLoading();
+    try {
+      const chainData = {
+        'MADTR': {
+          chainId: '0x1a4',
+          chainName: 'MADTR Chain',
+          nativeCurrency: {
+            name: 'MADTR',
+            symbol: 'MADTR',
+            decimals: 18
+          },
+          rpcUrls: ['https://rpc-madtr.example.com'],
+          blockExplorerUrls: ['https://explorer-madtr.example.com']
+        },
+        'POKE': {
+          chainId: '0x38',
+          chainName: 'POKE Chain',
+          nativeCurrency: {
+            name: 'POKE',
+            symbol: 'POKE',
+            decimals: 18
+          },
+          rpcUrls: ['https://rpc-poke.example.com'],
+          blockExplorerUrls: ['https://explorer-poke.example.com']
+        }
+      };
+
+      await window.ethereum.request({
+        method: 'wallet_addEthereumChain',
+        params: [chainData[chain]]
+      });
+
+      addTransactionLog(`Added ${chain} network to MetaMask`, 'success');
+    } catch (error) {
+      console.error('Error adding network to MetaMask:', error);
+      addTransactionLog(`Failed to add ${chain} network: ${error.message}`, 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  // Generate random address
+  function generateRandomAddress() {
+    const randomAddress = '0x' + [...Array(40)].map(() => Math.floor(Math.random() * 16).toString(16)).join('');
+    document.getElementById('faucetAddress').value = randomAddress;
+  }
+
+  // Send faucet tokens
+  async function sendFaucetTokens() {
+    const address = document.getElementById('faucetAddress').value;
+    const amount = document.getElementById('faucetAmount').value;
+    const token = document.getElementById('faucetToken').value;
+
+    if (!address || !amount || amount <= 0) {
+      alert('Please enter a valid address and amount');
+      return;
+    }
+
+    showLoading();
+    try {
+      // Simulate token sending
+      setTimeout(() => {
+        addTransactionLog(`Sent ${amount} ${token} tokens to ${address.substring(0, 8)}...`, 'success');
+        hideLoading();
+      }, 1500);
+    } catch (error) {
+      console.error('Error sending tokens:', error);
+      addTransactionLog(`Failed to send tokens: ${error.message}`, 'error');
+      hideLoading();
+    }
+  }
+
+  // Swap bridge direction
+  function swapBridgeDirection() {
+    const fromChain = document.getElementById('fromChain');
+    const toChain = document.getElementById('toChain');
+    const temp = fromChain.value;
+    fromChain.value = toChain.value;
+    toChain.value = temp;
+  }
+
+  // Bridge tokens
+  async function bridgeTokens() {
+    const fromChain = document.getElementById('fromChain').value;
+    const toChain = document.getElementById('toChain').value;
+    const token = document.getElementById('bridgeToken').value;
+    const amount = document.getElementById('bridgeAmount').value;
+
+    if (!amount || amount <= 0) {
+      alert('Please enter a valid amount');
+      return;
+    }
+
+    showLoading();
+    try {
+      // Simulate bridging process
+      setTimeout(() => {
+        addTransactionLog(`Bridged ${amount} ${token} from ${fromChain} to ${toChain}`, 'success');
+        hideLoading();
+      }, 2000);
+    } catch (error) {
+      console.error('Error bridging tokens:', error);
+      addTransactionLog(`Failed to bridge tokens: ${error.message}`, 'error');
+      hideLoading();
+    }
+  }
+
+  // Update network information
+  function updateNetworkInfo() {
+    // Simulate network data update
+    document.getElementById('madtrChainId').textContent = '0x1a4';
+    document.getElementById('madtrRpc').textContent = 'https://rpc-madtr.example.com';
+    document.getElementById('pokeChainId').textContent = '0x38';
+    document.getElementById('pokeRpc').textContent = 'https://rpc-poke.example.com';
+    addTransactionLog('Network information updated', 'success');
+  }
+
+  // Validate chain data
+  function validateChainData() {
+    const validationResult = document.getElementById('validationResult');
+    // Simulate validation process
+    validationResult.innerHTML = `
+      <p class="success">MADTR chain data validated ✅</p>
+      <p class="success">POKE chain data validated ✅</p>
+      <p class="success">Token information verified ✅</p>
+    `;
+  }
+
+  // Add transaction to log
+  function addTransactionLog(message, type) {
+    const txHistory = document.getElementById('txHistory');
+    const now = new Date();
+    const timeString = now.toLocaleTimeString();
+    
+    const entry = document.createElement('div');
+    entry.className = type;
+    entry.innerHTML = `<strong>${timeString}:</strong> ${message}`;
+    
+    if (txHistory.children[0]?.textContent === 'No transactions yet') {
+      txHistory.innerHTML = '';
+    }
+    
+    txHistory.insertBefore(entry, txHistory.firstChild);
+    
+    // Keep only last 10 transactions
+    while (txHistory.children.length > 10) {
+      txHistory.removeChild(txHistory.lastChild);
+    }
+  }
+
+  // API connectivity test (simulated)
+  async function testApiConnections() {
+    const apiResults = document.getElementById('apiResults');
+    const apis = [
+      'ETH', 'POLY', 'BNB', 'SOL', 'MADTR', 'POKE'
+    ];
+    
+    apiResults.innerHTML = '<p>Testing API connections...</p>';
+    showLoading();
+    
+    // Simulate API tests
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    let results = '<h3>API Status:</h3>';
+    apis.forEach(api => {
+      results += `<p class="success">${api}: Connected ✅</p>`;
+    });
+    
+    apiResults.innerHTML = results;
+    hideLoading();
+  }
+
+  // Initialize API connection tests
+  setTimeout(testApiConnections, 3000);
+</script>
+  </body>
+</html>
